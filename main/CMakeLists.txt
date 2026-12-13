@@ -1,7 +1,7 @@
 idf_component_register(
-    SOURCES 
-
-    INCLUDE_DIRECTORIES
+    SRCS 
+        "src/main.cpp"
+    INCLUDE_DIRS
         "include"
     REQUIRES
         esp_wifi
