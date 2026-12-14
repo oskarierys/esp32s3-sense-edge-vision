@@ -10,7 +10,7 @@
 namespace transport {
 
 namespace {
-const char *TAG = "WIFI_MJPEG";
+const char *TAG = "WIFI_SERVER";
 EventGroupHandle_t s_wifi_events = nullptr;
 constexpr int WIFI_CONNECTED_BIT = BIT0;
 
@@ -21,13 +21,13 @@ void wifiEventHandler(void *, esp_event_base_t base, int32_t id, void *data) {
         esp_wifi_connect();
     } else if (base == IP_EVENT && id == IP_EVENT_STA_GOT_IP) {
         auto *ev = static_cast<ip_event_got_ip_t *>(data);
-        ESP_LOGI(TAG, "Stream gotowy: http://" IPSTR "/stream", IP2STR(&ev->ip_info.ip));
+        ESP_LOGI(TAG, "Stream ready: http://" IPSTR "/stream", IP2STR(&ev->ip_info.ip));
         xEventGroupSetBits(s_wifi_events, WIFI_CONNECTED_BIT);
     }
 }
 } // namespace
 
-WifiServer::WifiMjpegServer(const char *ssid, const char *password)
+WifiServer::WifiServer(const char *ssid, const char *password)
     : m_ssid(ssid), m_password(password) {
     m_mutex = xSemaphoreCreateMutex();
     m_frame_ready = xSemaphoreCreateBinary();
@@ -48,8 +48,8 @@ void WifiServer::initWifiSta() {
         IP_EVENT, IP_EVENT_STA_GOT_IP, &wifiEventHandler, nullptr, nullptr));
 
     wifi_config_t wifi_cfg = {};
-    std::strncpy(reinterpret_cast<char *>(wifi_cfg.sta.ssid), m_ssid, sizeof(wifi_cfg.sta.ssid));
-    std::strncpy(reinterpret_cast<char *>(wifi_cfg.sta.password), m_password, sizeof(wifi_cfg.sta.password));
+    std::strncpy(reinterpret_cast<char *>(wifi_cfg.sta.ssid), m_ssid, sizeof(wifi_cfg.sta.ssid) - 1);
+    std::strncpy(reinterpret_cast<char *>(wifi_cfg.sta.password), m_password, sizeof(wifi_cfg.sta.password) - 1);
     wifi_cfg.sta.threshold.authmode = WIFI_AUTH_WPA2_PSK;
 
     ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
@@ -60,7 +60,7 @@ void WifiServer::initWifiSta() {
     xEventGroupWaitBits(s_wifi_events, WIFI_CONNECTED_BIT, pdFALSE, pdTRUE, portMAX_DELAY);
 }
 
-bool WifiServer::start() {
+bool WifiServer::startStream() {
     initWifiSta();
 
     httpd_config_t cfg = HTTPD_DEFAULT_CONFIG();
@@ -69,15 +69,15 @@ bool WifiServer::start() {
 
     if (httpd_start(&m_server, &cfg) != ESP_OK) return false;
 
-    httpd_uri_t index_uri = {"/", HTTP_GET, &WifiMjpegServer::indexHandler, this};
-    httpd_uri_t stream_uri = {"/stream", HTTP_GET, &WifiMjpegServer::streamHandler, this};
+    httpd_uri_t index_uri = {"/", HTTP_GET, &WifiServer::indexHandler, this};
+    httpd_uri_t stream_uri = {"/stream", HTTP_GET, &WifiServer::streamHandler, this};
     httpd_register_uri_handler(m_server, &index_uri);
     httpd_register_uri_handler(m_server, &stream_uri);
     return true;
 }
 
 void WifiServer::sendFrame(const uint8_t *jpeg_data, size_t jpeg_len,
-                                const vision::FrameTelemetry &) {
+                                const vision::DetectionTelemetry &) {
     if (!jpeg_data || jpeg_len == 0) return;
 
     if (xSemaphoreTake(m_mutex, pdMS_TO_TICKS(10)) == pdTRUE) {
@@ -100,7 +100,7 @@ esp_err_t WifiServer::indexHandler(httpd_req_t *req) {
 }
 
 esp_err_t WifiServer::streamHandler(httpd_req_t *req) {
-    auto *self = static_cast<WifiMjpegServer *>(req->user_ctx);
+    auto *self = static_cast<WifiServer *>(req->user_ctx);
     static const char *CONTENT_TYPE = "multipart/x-mixed-replace;boundary=frame";
     static const char *BOUNDARY     = "\r\n--frame\r\n";
     static const char *PART_FMT     = "Content-Type: image/jpeg\r\nContent-Length: %u\r\n\r\n";
