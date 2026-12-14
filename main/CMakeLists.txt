@@ -1,13 +1,21 @@
 idf_component_register(
-    SRCS 
+    SRCS
         "src/main.cpp"
+        "src/camera_driver.cpp"
+        "src/edge_detector.cpp"
+        "src/frame_protocol.cpp"
+        "src/overlay_renderer.cpp"
+        "src/usb_serial_stream.cpp"
+        "src/wifi_server.cpp"
     INCLUDE_DIRS
         "include"
     REQUIRES
         esp_wifi
+        esp_event
         esp_http_server
         esp_netif
         nvs_flash
         esp_timer
-        driver
+        esp_driver_gpio
+        esp_driver_usb_serial_jtag
 )

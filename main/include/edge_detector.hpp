@@ -12,7 +12,7 @@ namespace vision {
 class EdgeDetector {
 public:
     EdgeDetector(float person_threshold, float face_threshold);
-    DetectionResult detect(const uint8_t *image_data, int width, int height);
+    DetectionResult detect(uint8_t *image_data, int width, int height);
 
 private:
     float m_person_threshold;

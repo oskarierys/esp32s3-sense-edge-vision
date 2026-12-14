@@ -7,7 +7,7 @@
 
 namespace vision {
 
-static constexpr uint16_t toRgb565BE(uint8_t r, uint8_t g, uint8_t b) {
+inline constexpr uint16_t toRgb565BE(uint8_t r, uint8_t g, uint8_t b) {
     uint16_t rgb565 = static_cast<uint16_t>(((r & 0xF8) << 8) | ((g & 0xFC) << 3) | (b >> 3));
 
     return static_cast<uint16_t>((rgb565 >> 8) | (rgb565 << 8)); /* Swap bytes for little-endian */

@@ -1,0 +1,110 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 21,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "mingw",
+      "displayName": "Windows (MinGW Makefiles)",
+      "description": "Build host unit tests on Windows using MinGW g++ and mingw32-make",
+      "inherits": "base",
+      "generator": "MinGW Makefiles",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      }
+    },
+    {
+      "name": "ninja",
+      "displayName": "Ninja (Windows / Linux / macOS)",
+      "description": "Build host unit tests using Ninja (available in ESP-IDF tools or system PATH)",
+      "inherits": "base",
+      "generator": "Ninja"
+    },
+    {
+      "name": "msvc",
+      "displayName": "Windows (Visual Studio)",
+      "description": "Build host unit tests on Windows using the installed Visual Studio toolchain",
+      "inherits": "base",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      }
+    },
+    {
+      "name": "unix",
+      "displayName": "Linux / macOS (Unix Makefiles)",
+      "description": "Build host unit tests on Linux or macOS using standard Make",
+      "inherits": "base",
+      "generator": "Unix Makefiles",
+      "condition": {
+        "type": "notEquals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "mingw",
+      "configurePreset": "mingw"
+    },
+    {
+      "name": "ninja",
+      "configurePreset": "ninja"
+    },
+    {
+      "name": "msvc",
+      "configurePreset": "msvc",
+      "configuration": "Debug"
+    },
+    {
+      "name": "unix",
+      "configurePreset": "unix"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "mingw",
+      "configurePreset": "mingw",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "ninja",
+      "configurePreset": "ninja",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "msvc",
+      "configurePreset": "msvc",
+      "configuration": "Debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "unix",
+      "configurePreset": "unix",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}

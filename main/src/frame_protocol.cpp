@@ -67,7 +67,7 @@ std::vector<uint8_t> packFrame(const uint8_t *jpeg_data, size_t jpeg_len,
     return packet;
 }
 
-bool verifyPacket(const uint8_t *packet, size_t packet_len,
+bool verifyPackage(const uint8_t *packet, size_t packet_len,
                   vision::DetectionTelemetry &out_telemetry,
                   const uint8_t *&out_jpeg_ptr, size_t &out_jpeg_len) {
     if (!packet || packet_len < HEADER_SIZE + FOOTER_SIZE) return false;

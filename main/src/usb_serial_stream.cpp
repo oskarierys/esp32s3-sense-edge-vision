@@ -6,7 +6,7 @@
 
 namespace transport {
 
-bool UsbSerialStream::start() {
+bool UsbSerialStream::startStream() {
     if (!usb_serial_jtag_is_driver_installed()) {
         usb_serial_jtag_driver_config_t cfg = USB_SERIAL_JTAG_DRIVER_CONFIG_DEFAULT();
         cfg.tx_buffer_size = 32768;
@@ -21,7 +21,7 @@ bool UsbSerialStream::start() {
 }
 
 void UsbSerialStream::sendFrame(const uint8_t *jpeg_data, size_t jpeg_len,
-                                const vision::FrameTelemetry &telemetry) {
+                                const vision::DetectionTelemetry &telemetry) {
     if (!usb_serial_jtag_is_connected()) return;
 
     auto packet = protocol::packFrame(jpeg_data, jpeg_len, telemetry);

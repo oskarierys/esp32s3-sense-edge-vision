@@ -1,6 +1,6 @@
 #pragma once
 
-#include "esp_camera.hpp"
+#include "esp_camera.h"
 #include "esp_err.h"
 
 namespace hw {
@@ -17,6 +17,7 @@ public:
         FrameGuard &operator=(const FrameGuard &) = delete;
 
         camera_fb_t *get() const { return m_fb; }
+        camera_fb_t *operator->() const { return m_fb; }
         explicit operator bool() const { return m_fb != nullptr; }
 
         void release() {

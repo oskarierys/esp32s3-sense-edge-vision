@@ -69,3 +69,14 @@ Testing/
 
 # vscode
 .vscode/
+
+# ESP-IDF generated files
+managed_components/
+sdkconfig
+sdkconfig.old
+
+# Python / GUI outputs
+__pycache__/
+*.pyc
+capture_*.png
+
