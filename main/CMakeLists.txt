@@ -7,6 +7,7 @@ idf_component_register(
         "src/overlay_renderer.cpp"
         "src/usb_serial_stream.cpp"
         "src/wifi_server.cpp"
+        "src/blink_led.cpp"
     INCLUDE_DIRS
         "include"
     REQUIRES

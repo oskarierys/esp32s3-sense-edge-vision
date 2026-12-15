@@ -40,6 +40,9 @@ constexpr int CAM_PIN_VSYNC = 38;
 constexpr int CAM_PIN_HREF = 47;
 constexpr int CAM_PIN_PCLK = 13;
 
+/* active -> low */
 constexpr int STATUS_LED_GPIO = 21;
+constexpr bool STATUS_LED_ACTIVE_LOW = true;
+constexpr int  STATUS_LED_BLINK_MS   = 50;
 
 } // namespace app_config

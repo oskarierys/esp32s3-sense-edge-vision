@@ -1,6 +1,6 @@
 #include "app_config.hpp"
+#include "blink_led.hpp"
 #include "camera_driver.hpp"
-#include "driver/gpio.h"
 #include "edge_detector.hpp"
 #include "esp_log.h"
 #include "esp_timer.h"
@@ -24,10 +24,8 @@ extern "C" void app_main(void) {
     }
     ESP_ERROR_CHECK(ret);
 
-    const auto led_pin = static_cast<gpio_num_t>(app_config::STATUS_LED_GPIO);
-    gpio_reset_pin(led_pin);
-    gpio_set_direction(led_pin, GPIO_MODE_OUTPUT);
-    gpio_set_level(led_pin, 1);
+    led::blinkLedInit(static_cast<gpio_num_t>(app_config::STATUS_LED_GPIO),
+                      app_config::STATUS_LED_ACTIVE_LOW);
 
     hw::CameraDriver camera;
     ESP_ERROR_CHECK(camera.init(FRAMESIZE_QVGA));
@@ -64,8 +62,9 @@ extern "C" void app_main(void) {
         auto *pixels = reinterpret_cast<uint16_t *>(frame->buf);
         vision::OverlayRender::renderDetectedObjects(pixels, frame->width, frame->height, detections);
 
+        /* Here we call the led if the person or face is detected */
         bool any_detected = (!detections.person.empty() || !detections.face.empty());
-        gpio_set_level(led_pin, any_detected ? 0 : 1);
+        led::blinkLedSet(any_detected);
 
         /* Compression and releasing DMA */
         uint8_t *jpg_buf = nullptr;
